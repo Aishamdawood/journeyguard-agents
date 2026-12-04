@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JourneyGuard · live traveller-journey inspection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6ecf0;--panel:#fff;--ink:#14212b;--muted:#587080;--line:#c9d4db;--accent:#17476b;--asphalt:#2a3640;--lane:#f2c14e;
+--ok:#2e8b6a;--medium:#d49a12;--high:#e0702b;--critical:#c8352f;--idle:#b8c5ce;--rowh:272px;
+--display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+header{padding:20px clamp(16px,4vw,44px) 10px}
+h1{font:800 clamp(26px,4vw,38px)/1 var(--display);margin:0;letter-spacing:-.02em}
+h1 small{display:block;font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.bar .sp{flex:1}
+select,input[type=number],button{font:inherit;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:70px}input[type=range]{width:110px;accent-color:var(--accent)}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #6aa8d8;outline-offset:2px}
+#mode{margin:0 clamp(16px,4vw,44px) 12px;padding:10px 14px;background:#fff9e8;border:1px solid #ecd9a0;border-radius:8px;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,360px);gap:16px;padding:0 clamp(16px,4vw,44px) 40px}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+h2{font:700 17px var(--display);margin:0 0 12px}
+/* the road */
+.road{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,var(--rowh));padding:0 46px;margin-top:6px}
+.stop{position:relative;grid-row:var(--r);grid-column:var(--c)}
+.band{position:absolute;left:0;right:0;top:0;height:30px;background:var(--asphalt)}
+.band::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed var(--lane)}
+.uturn{position:absolute;width:46px;height:calc(var(--rowh) + 30px);border:30px solid var(--asphalt)}
+.uturn.r{right:0;top:0;border-left:0;border-radius:0 70px 70px 0}
+.uturn.l{left:0;top:var(--rowh);border-right:0;border-radius:70px 0 0 70px}
+.pin{position:absolute;top:-5px;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#fff;border:5px solid var(--idle);display:grid;place-items:center;font:700 14px var(--display);z-index:2;transition:border-color .3s}
+.stop[data-s=ok] .pin{border-color:var(--ok)}.stop[data-s=medium] .pin{border-color:var(--medium)}
+.stop[data-s=high] .pin{border-color:var(--high)}.stop[data-s=critical] .pin{border-color:var(--critical)}
+.stop.active .pin{box-shadow:0 0 0 8px rgba(23,71,107,.2)}
+.card{position:absolute;top:46px;left:7px;right:7px;bottom:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfe;overflow:hidden;cursor:pointer}
+.card:hover{border-color:var(--accent)}.stop.sel .card{border:2px solid var(--accent);background:#f3f8fc}
+.nm{font-weight:600;line-height:1.2}.sg{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#eef2f5;color:var(--muted)}
+.stop[data-s=ok] .pill{background:#e0f2ea;color:#1d6b50}.stop[data-s=medium] .pill{background:#fbf0d2;color:#8a6208}
+.stop[data-s=high] .pill{background:#fde4d3;color:#a14a14}.stop[data-s=critical] .pill{background:#fbdcda;color:#992820}
+.m{margin-top:7px;font-size:13px}.m .top{display:flex;justify-content:space-between;gap:6px}.m .l{color:var(--muted)}.m .v{font-variant-numeric:tabular-nums;font-weight:600}
+.track{position:relative;height:7px;border-radius:4px;background:#e3eaef;margin-top:3px}
+.track i{display:block;height:100%;border-radius:4px;background:var(--ok);transition:width .5s}
+.track i[data-s=medium]{background:var(--medium)}.track i[data-s=high]{background:var(--high)}.track i[data-s=critical]{background:var(--critical)}
+.track s{position:absolute;top:-3px;width:2px;height:13px;background:var(--ink);opacity:.55}
+.tags{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
+.tag{font-size:11px;font-weight:600;padding:0 6px;border-radius:4px;background:#eaf0f5;color:var(--accent)}.tag.o{background:var(--critical);color:#fff}
+.wait{color:var(--muted);font-size:13px;margin-top:8px}
+.trav{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--lane);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;z-index:4;transition:left .7s ease,top .7s ease;left:46px;top:15px}
+.trav svg{width:18px;height:18px}
+@media(max-width:820px){.road{grid-template-columns:1fr;grid-template-rows:none;padding:0 0 0 50px}.stop{grid-row:auto;grid-column:auto;height:240px;margin-bottom:10px}
+.band{left:-50px;right:auto;top:-10px;bottom:-10px;width:30px;height:auto}.band::after{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:3px dashed var(--lane)}
+.pin{left:-50px;margin-left:-5px;top:0}.uturn{display:none}.card{top:0;left:0;right:0}.trav{display:none}}
+/* trace + report */
+#log{height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fafcfd;margin-top:14px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:4px 12px;border-bottom:1px solid #eef2f5;font-size:14px}
+.agent{font-weight:600;color:var(--accent)}.row.finding .msg{color:var(--critical)}.row.verified .msg{color:var(--ok)}
+.row.rejected{background:#fff4f2}.row.rejected .msg{text-decoration:line-through;text-decoration-color:var(--critical)}
+.row.chaos{background:#fff9e8;font-style:italic}.row.critique .agent,.row.loop .agent{color:#7a3fb0}.msg{overflow-wrap:anywhere}
+.empty{color:var(--muted);padding:12px}
+.score{font:800 52px/1 var(--display);letter-spacing:-.03em}.score small{font:500 14px var(--body);color:var(--muted);letter-spacing:0}
+.inc{border-left:5px solid var(--idle);padding:4px 0 4px 12px;margin:12px 0}.inc[data-s=critical]{border-color:var(--critical)}.inc[data-s=high]{border-color:var(--high)}.inc[data-s=medium]{border-color:var(--medium)}
+.inc b{display:block}.inc .pb{color:var(--muted);font-size:13.5px}.stats{font-size:13px;color:var(--muted);margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:4px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>JourneyGuard<small>Follow the traveller down the road. Agents inspect every touchpoint, then check their own work.</small></h1>
+  <div class="bar">
+    <label>Scenario <select id="scenario"></select></label>
+    <label>Seed <input id="seed" type="number" value="7" min="0"></label>
+    <label><input id="chaos" type="checkbox"> Inject fabricated findings</label>
+    <button id="run" class="primary">Run inspection</button>
+    <button id="pause" disabled>Pause</button>
+    <button id="step" disabled>Step</button>
+    <label>Speed <input id="speed" type="range" min="0.5" max="4" step="0.5" value="1"><b id="sp">1×</b></label>
+    <span class="sp"></span>
+    <button id="evals">Run evals</button>
+  </div>
+</header>
+<p id="mode" hidden>Replay mode: recorded runs of the real engine (seeds 1 to 3). Run <code>python -m journeyguard serve</code> to execute it live.</p>
+<main>
+  <div class="col">
+    <section aria-labelledby="h-road"><h2 id="h-road">The traveller's road</h2>
+      <div class="road" id="road"></div>
+      <div id="log" role="log" aria-live="polite"><div class="empty">Pick a scenario and press Run inspection. Click any stop for its standard, readings and playbook.</div></div></section>
+  </div>
+  <div class="col">
+    <section aria-labelledby="h-report"><h2 id="h-report">Duty manager report</h2><div id="report"><div class="empty" style="padding:0">No report yet.</div></div></section>
+    <section aria-labelledby="h-detail"><h2 id="h-detail">Selected stop</h2><div id="detail"><div class="empty" style="padding:0">Select a stop on the road.</div></div></section>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s), RANK = {ok: 0, medium: 1, high: 2, critical: 3};
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const LABEL = {queue_minutes: 'Queue', wait_minutes: 'Wait', delay_minutes: 'Delay', error_rate: 'Errors', p95_latency_ms: 'p95 latency', sentiment: 'Sentiment'};
+const PILL = {idle: 'Not inspected', ok: 'Within standard', medium: 'Degraded', high: 'Poor', critical: 'Critical'};
+let META, STATIC = null, stops = {}, order = [], queue = [], timer = null, paused = false, ended = false, result = null, es = null, sel = null, fmap = {}, speed = 1, trav;
+
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('could not load ' + src)); document.head.append(s); }); }
+async function init() {
+  try { await boot(); } catch (e) {
+    const m = $('#mode'); m.hidden = false;
+    m.textContent = 'This page cannot find its backend or its recorded data (' + e.message + '). Option 1: run "python -m journeyguard serve" in the repo folder and open http://127.0.0.1:8000. Option 2: open docs/index.html from the repo, with demo-data.js in the same folder.';
+    $('#run').disabled = true; $('#evals').disabled = true;
+  }
+}
+async function boot() {
+  try { const r = await fetch('api/journey'); if (!r.ok) throw new Error('no api'); META = await r.json(); }
+  catch (e) { await loadScript('demo-data.js'); STATIC = window.DEMO_DATA; META = STATIC.meta; $('#mode').hidden = false; $('#seed').min = 1; $('#seed').max = Math.max(...META.seeds); $('#seed').value = 1; }
+  for (const [k, d] of Object.entries(META.scenarios)) { const o = el('option', '', k.replace('_', ' ')); o.value = k; o.title = d; $('#scenario').append(o); }
+  $('#scenario').value = 'security_surge';
+  buildRoad();
+}
+function buildRoad() {
+  const road = $('#road'); road.textContent = ''; stops = {}; order = [];
+  road.append(Object.assign(el('div', 'uturn r')), Object.assign(el('div', 'uturn l')));
+  META.journey.forEach((t, i) => {
+    const r = Math.floor(i / 3), c = r % 2 ? 2 - (i % 3) : i % 3;
+    const st = el('div', 'stop'); st.style.setProperty('--r', r + 1); st.style.setProperty('--c', c + 1); st.dataset.s = 'idle';
+    const card = el('div', 'card'); card.tabIndex = 0; card.setAttribute('role', 'button');
+    const pill = el('span', 'pill', PILL.idle), mbox = el('div'), tags = el('div', 'tags');
+    mbox.append(el('div', 'wait', 'Waiting for inspection'));
+    card.append(el('div', 'nm', t.name), el('div', 'sg', t.stage + ' · ' + t.channel), pill, mbox, tags);
+    st.append(el('div', 'band'), el('div', 'pin', String(i + 1)), card);
+    const pick = () => select(t.id); card.onclick = pick; card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    road.append(st); stops[t.id] = {t, st, pill, mbox, tags, m: {}, events: [], tagset: {}}; order.push(t.id);
+  });
+  trav = el('div', 'trav'); trav.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#2a3640" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>'; road.append(trav);
+  moveTo(order[0]);
+}
+function moveTo(id) { trav.style.transitionDuration = (0.7 / speed) + 's'; const s = stops[id].st; trav.style.left = (s.offsetLeft + s.offsetWidth / 2) + 'px'; trav.style.top = (s.offsetTop + 15) + 'px'; }
+function resetRoad() { fmap = {}; result = null; buildRoad(); if (sel) select(sel); }
+
+function setMetric(S, d) {
+  if (!Object.keys(S.m).length) S.mbox.textContent = '';
+  let m = S.m[d.metric];
+  if (!m) { const row = el('div', 'm'), top = el('div', 'top'), l = el('span', 'l', LABEL[d.metric] || d.metric), v = el('b', 'v'), tr = el('div', 'track'), i = el('i'), tk = el('s');
+    top.append(l, v); tr.append(i, tk); row.append(top, tr); S.mbox.append(row); m = S.m[d.metric] = {v, i, tk}; }
+  const lo = d.metric === 'sentiment'; let pct, tick = 50;
+  if (d.threshold == null) pct = 50; else if (lo) { pct = (d.value + 1) / 2 * 100; tick = (d.threshold + 1) / 2 * 100; } else pct = Math.min(d.value / d.threshold, 2) / 2 * 100;
+  Object.assign(m, {value: d.value, unit: d.unit, standard: d.standard, threshold: d.threshold, op: d.op, status: d.status});
+  m.v.textContent = d.value + (d.unit ? ' ' + d.unit : ''); m.i.style.width = Math.max(3, Math.min(100, pct)) + '%'; m.i.dataset.s = d.status; m.tk.style.left = tick + '%';
+}
+function tag(S, key, text, cls) { if (S.tagset[key]) S.tagset[key].textContent = text; else { const t = el('span', 'tag' + (cls ? ' ' + cls : ''), text); S.tagset[key] = t; S.tags.append(t); } }
+function logRow(ev) {
+  const log = $('#log'); if (log.querySelector('.empty')) log.textContent = '';
+  const r = el('div', 'row ' + ev.kind); r.append(el('span', 'agent', ev.agent), el('span', 'msg', ev.message)); log.append(r); log.scrollTop = log.scrollHeight;
+}
+function apply(ev) {
+  logRow(ev); const d = ev.data, S = d.touchpoint && stops[d.touchpoint];
+  if (ev.kind === 'probe') {
+    document.querySelectorAll('.stop.active').forEach(x => x.classList.remove('active')); S.st.classList.add('active'); moveTo(d.touchpoint);
+    setMetric(S, d); const worst = Math.max(...Object.values(S.m).map(m => RANK[m.status]));
+    S.st.dataset.s = Object.keys(RANK).find(k => RANK[k] === worst); S.pill.textContent = PILL[S.st.dataset.s]; S.events.push(ev.message);
+  } else if (ev.kind === 'finding') { fmap[d.finding] = d.touchpoint; S.events.push(ev.message); }
+  else if (ev.kind === 'verified') { const t = fmap[d.finding]; if (t) tag(stops[t], 'v', 'verified'); }
+  else if (ev.kind === 'reprobe') { tag(S, 'r', d.sustained === false ? 'transient' : 'sustained'); S.events.push(ev.message); }
+  else if (ev.kind === 'critique') for (const c of d.clusters || []) c.touchpoints.forEach(t => tag(stops[t], 'c', t === c.probable_origin ? 'origin' : 'cascade', t === c.probable_origin ? 'o' : ''));
+  if (sel && (S ? S.t.id === sel : false)) renderDetail();
+}
+function select(id) { sel = id; Object.values(stops).forEach(s => s.st.classList.toggle('sel', s.t.id === id)); renderDetail(); }
+function renderDetail() {
+  const box = $('#detail'), S = stops[sel]; box.textContent = ''; if (!S) return;
+  box.append(el('b', '', S.t.name), el('div', 'sg', S.t.stage + ' · ' + S.t.channel + ' · ' + PILL[S.st.dataset.s]));
+  const tb = el('table'); for (const [k, m] of Object.entries(S.m)) { const tr = el('tr'); tr.append(el('td', '', (LABEL[k] || k) + (m.standard ? ' · ' + m.standard + ' ' + (m.op === 'max' ? '≤ ' : '≥ ') + m.threshold : '')), el('td', '', m.value + (m.unit ? ' ' + m.unit : ''))); tb.append(tr); }
+  box.append(tb);
+  const inc = result ? result.report.incidents.filter(i => i.touchpoint === sel) : [];
+  for (const i of inc) { const d = el('div', 'inc'); d.dataset.s = i.severity; d.append(el('b', '', i.severity + (i.sustained ? ' · sustained' : '')), el('div', 'pb', 'Do: ' + i.playbook)); box.append(d); }
+  if (!inc.length && Object.keys(S.m).length) box.append(el('div', 'wait', result ? 'No verified incident here.' : 'Playbooks appear once findings are verified.'));
+}
+function renderReport() {
+  const r = result.report, box = $('#report'); box.textContent = '';
+  const s = el('div', 'score', String(r.health_score)); s.append(el('small', '', ' / 100 journey health')); box.append(s, el('p', '', r.narrative));
+  for (const i of r.incidents) { const d = el('div', 'inc'); d.dataset.s = i.severity; d.append(el('b', '', i.touchpoint_name + ' · ' + i.severity + (i.sustained ? ' · sustained' : '')), el('span', '', i.claim), el('div', 'pb', 'Do: ' + i.playbook)); box.append(d); }
+  const st = result.stats, u = result.usage; let t = `${st.checks} live checks · ${st.verified} verified · ${st.rejected.length} rejected`;
+  if (st.fabricated_emitted) t += ` · ${st.fabricated_emitted - st.fabricated_leaked}/${st.fabricated_emitted} fabricated claims blocked`;
+  box.append(el('div', 'stats', t + ` · ${u.llm_calls} model calls · ${u.tokens_in + u.tokens_out} tokens · $${u.usd.toFixed(4)} (illustrative)`));
+}
+/* playback: events are queued, then played at the speed the user chooses */
+function pump() {
+  clearTimeout(timer); if (paused) return;
+  if (queue.length) { apply(queue.shift()); timer = setTimeout(pump, 450 / speed); } else if (ended && result) finish(); else timer = setTimeout(pump, 80);
+}
+function finish() { renderReport(); renderDetail(); document.querySelector('.stop.active') && document.querySelector('.stop.active').classList.remove('active'); $('#run').disabled = false; $('#pause').disabled = true; $('#step').disabled = true; }
+function run() {
+  if (es) es.close(); clearTimeout(timer); queue = []; ended = false; paused = false; $('#pause').textContent = 'Pause';
+  $('#log').textContent = ''; $('#report').textContent = ''; resetRoad(); $('#run').disabled = true; $('#pause').disabled = false; $('#step').disabled = false;
+  if (STATIC) {
+    const data = STATIC.runs[[$('#scenario').value, $('#seed').value || '1', $('#chaos').checked ? 1 : 0].join('|')];
+    if (!data) { logRow({agent: 'demo', kind: 'rejected', message: 'No recording for that seed. Choose one of: ' + STATIC.meta.seeds.join(', ') + '.'}); $('#run').disabled = false; $('#pause').disabled = true; $('#step').disabled = true; return; }
+    queue = data.events.slice(); result = data.result; ended = true; return pump();
+  }
+  const q = new URLSearchParams({scenario: $('#scenario').value, seed: $('#seed').value || '7', chaos: $('#chaos').checked ? '1' : '0', pace: '0'});
+  es = new EventSource('api/run?' + q);
+  es.onmessage = e => queue.push(JSON.parse(e.data));
+  es.addEventListener('result', e => { result = JSON.parse(e.data); });
+  es.addEventListener('end', () => { es.close(); ended = true; });
+  es.onerror = () => { if (!ended) { es.close(); logRow({agent: 'demo', kind: 'rejected', message: 'Lost connection to the demo server.'}); $('#run').disabled = false; } };
+  pump();
+}
+async function evals() {
+  $('#evals').disabled = true; const res = STATIC ? STATIC.evals : await (await fetch('api/evals')).json(), box = $('#report'); box.textContent = '';
+  box.append(el('h2', '', 'Evaluation suite (' + res.summary.runs + ' runs)'));
+  const tb = el('table'); for (const [k, v] of Object.entries(res.summary)) { const tr = el('tr'); tr.append(el('td', '', k.replace(/_/g, ' ')), el('td', '', String(v))); tb.append(tr); }
+  box.append(tb); $('#evals').disabled = false;
+}
+$('#run').onclick = run; $('#evals').onclick = evals;
+$('#pause').onclick = () => { paused = !paused; $('#pause').textContent = paused ? 'Resume' : 'Pause'; if (!paused) pump(); };
+$('#step').onclick = () => { paused = true; $('#pause').textContent = 'Resume'; clearTimeout(timer); if (queue.length) apply(queue.shift()); else if (ended && result) finish(); };
+$('#speed').oninput = e => { speed = +e.target.value; $('#sp').textContent = speed + '×'; };
+window.addEventListener('resize', () => { const a = document.querySelector('.stop.active') || document.querySelector('.stop'); if (a && trav) { const id = Object.keys(stops).find(k => stops[k].st === a); if (id) moveTo(id); } });
+init();
+</script>
+</body>
+</html>

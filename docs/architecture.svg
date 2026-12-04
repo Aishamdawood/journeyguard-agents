@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 570" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="JourneyGuard solution architecture">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3d4f5c"/></marker>
+<style>.t{font-size:15px;font-weight:700;fill:#14212b}.s{font-size:12px;fill:#44596a}.l{font-size:11.5px;fill:#44596a;font-style:italic}.k{stroke:#3d4f5c;stroke-width:1.8;fill:none;marker-end:url(#a)}.b{stroke-width:1.6}.llm{fill:#efe7fb;stroke:#7a3fb0}.code{fill:#e3f2ee;stroke:#2e8b6a}.data{fill:#fdf3d9;stroke:#d49a12}.sig{fill:#e5eef7;stroke:#17476b}.out{fill:#eef1f3;stroke:#6b7c88}</style></defs>
+<rect width="1040" height="570" fill="#fff"/>
+<text x="30" y="36" font-size="22" font-weight="800" fill="#14212b">JourneyGuard: solution architecture</text>
+<text x="30" y="56" class="s">Models plan, critique and narrate. Code measures and verifies.</text>
+
+<rect x="30" y="80" width="210" height="330" rx="12" class="sig b" stroke-dasharray="6 4"/>
+<text x="46" y="104" class="t">Live signal layer</text>
+<text x="46" y="122" class="s">pluggable providers</text>
+<g class="sig b"><rect x="46" y="136" width="178" height="52" rx="8"/><rect x="46" y="200" width="178" height="52" rx="8"/><rect x="46" y="264" width="178" height="52" rx="8"/><rect x="46" y="328" width="178" height="52" rx="8"/></g>
+<text x="58" y="158" class="t" font-size="13">queue_probe</text><text x="58" y="175" class="s">queue and wait minutes</text>
+<text x="58" y="222" class="t" font-size="13">synthetic_probe</text><text x="58" y="239" class="s">app errors, p95 latency</text>
+<text x="58" y="286" class="t" font-size="13">flight_ops_feed</text><text x="58" y="303" class="s">departure delay</text>
+<text x="58" y="350" class="t" font-size="13">review_sentiment</text><text x="58" y="367" class="s">reviews and social posts</text>
+
+<rect x="290" y="80" width="200" height="70" rx="10" class="llm b"/><text x="306" y="106" class="t">Planner</text><text x="306" y="125" class="s">LLM, strong tier</text><text x="306" y="141" class="s">schema-validated plan</text>
+<rect x="560" y="80" width="200" height="70" rx="10" class="llm b"/><text x="576" y="106" class="t">Critic</text><text x="576" y="125" class="s">LLM, strong tier</text><text x="576" y="141" class="s">re-measure, gaps, cascade origin</text>
+
+<rect x="290" y="200" width="200" height="90" rx="10" class="code b"/><text x="306" y="226" class="t">Inspector</text><text x="306" y="245" class="s">executor, no LLM</text><text x="306" y="261" class="s">tool calls, evidence ids,</text><text x="306" y="277" class="s">gets standard, raises findings</text>
+<rect x="560" y="200" width="200" height="90" rx="10" class="code b"/><text x="576" y="226" class="t">Verifier</text><text x="576" y="245" class="s">deterministic code</text><text x="576" y="261" class="s">evidence, value, threshold,</text><text x="576" y="277" class="s">severity: reject if any fails</text>
+<rect x="830" y="200" width="180" height="90" rx="10" class="llm b"/><text x="846" y="226" class="t">Synthesizer</text><text x="846" y="245" class="s">LLM, strong tier</text><text x="846" y="261" class="s">summary from verified</text><text x="846" y="277" class="s">facts and playbooks</text>
+
+<rect x="290" y="340" width="160" height="80" rx="10" class="data b"/><text x="304" y="366" class="t">Standards corpus</text><text x="304" y="385" class="s">BM25 + filters</text><text x="304" y="401" class="s">thresholds, playbooks</text>
+<rect x="560" y="340" width="200" height="80" rx="10" class="data b"/><text x="576" y="366" class="t">Evidence ledger</text><text x="576" y="385" class="s">append-only, every reading</text><text x="576" y="401" class="s">gets an id findings must cite</text>
+<rect x="830" y="340" width="180" height="80" rx="10" class="out b"/><text x="846" y="366" class="t">Report and trace</text><text x="846" y="385" class="s">SSE stream, road UI,</text><text x="846" y="401" class="s">metrics, Pages replay</text>
+
+<path class="k" d="M240 245H290"/><text x="244" y="237" class="l">readings</text>
+<path class="k" d="M390 150V200"/><text x="398" y="180" class="l">plan</text>
+<path class="k" d="M370 340V290"/><text x="300" y="320" class="l">governing standard</text>
+<path class="k" d="M490 245H560"/><text x="492" y="237" class="l">findings</text>
+<path class="k" d="M760 245H830"/><text x="763" y="237" class="l">verified</text>
+<path class="k" d="M660 200V150"/><text x="668" y="180" class="l">verified</text>
+<path class="k" d="M575 150V175H470V200"/><text x="478" y="169" class="l">re-measure</text>
+<path class="k" d="M470 290V380H560"/><text x="478" y="374" class="l">evidence</text>
+<path class="k" d="M660 340V290"/><text x="668" y="320" class="l">re-derive claims</text>
+<path class="k" d="M920 290V340"/>
+
+<rect x="30" y="460" width="980" height="62" rx="12" class="llm b" stroke-dasharray="6 4"/>
+<text x="46" y="486" class="t">Model gateway</text>
+<text x="46" y="506" class="s">strong and fast tiers (Claude) or deterministic mock · JSON schema validation · cost and token metering · fallback on failure</text>
+
+<g font-size="12" fill="#44596a"><rect x="30" y="538" width="14" height="14" rx="3" class="llm b"/><text x="50" y="550">LLM agent</text>
+<rect x="140" y="538" width="14" height="14" rx="3" class="code b"/><text x="160" y="550">deterministic code</text>
+<rect x="290" y="538" width="14" height="14" rx="3" class="data b"/><text x="310" y="550">data store</text>
+<rect x="400" y="538" width="14" height="14" rx="3" class="sig b"/><text x="420" y="550">signal provider</text>
+<rect x="540" y="538" width="14" height="14" rx="3" class="out b"/><text x="560" y="550">output</text></g>
+</svg>
