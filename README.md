@@ -1,5 +1,6 @@
 # JourneyGuard
-
+![CI](https://github.com/Aishamdawood/journeyguard-agents/docs/journeyguard-agents)
+**[Live demo](https://aishamdawood.github.io/journeyguard-agents/)** · Python 3.10+ · zero runtime dependencies · MIT
 **A multi-agent system that inspects every traveller touchpoint in real time, finds where the journey is breaking, and proves each claim before it reaches an operator.**
 
 A traveller's trip is a chain of touchpoints: booking, check-in, bag drop, security, flight, immigration, transfer, hotel, experience. When one degrades, the damage cascades down the chain. JourneyGuard watches the whole chain, measures each touchpoint against written service standards, separates real incidents from noise, traces the probable origin of a cascade, and recommends the playbook action for each incident.
